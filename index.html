@@ -1,0 +1,38 @@
+async function orderViaWhatsApp() {
+  const discord = document.getElementById("discord").value.trim();
+  const topText = document.getElementById("topText").value.trim().toUpperCase();
+  const bottomText = document.getElementById("bottomText").value.trim().toUpperCase();
+  const variant = selectedVariant; // "Standard" oder "GDV"
+  const baseColor = selectedBaseColor;
+  const borderColor = selectedBorderColor;
+
+  if (!discord) {
+    alert("Bitte gib zuerst deinen Discord-Namen ein!");
+    return;
+  }
+
+  // Server baut jetzt im Hintergrund die angepasste Original-STL
+  const res = await fetch("/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ discord, topText, bottomText, variant })
+  });
+  const data = await res.json();
+
+  if (!res.ok) {
+    alert("Fehler: " + (data.error || "Konnte Bestellung nicht absenden."));
+    return;
+  }
+
+  // WhatsApp-Nachricht an dich – inklusive fertigem STL-Download-Link
+  const msg =
+    `Neue Kennzeichen-Bestellung (SegwayWorld)\n` +
+    `Discord: ${discord}\n` +
+    `Kennzeichen: ${topText} ${bottomText}\n` +
+    `Variante: ${variant}\n` +
+    `Farbe Unterteil: ${baseColor}\n` +
+    `Farbe Rand: ${borderColor}\n` +
+    `Fertige STL zum Drucken:\n${data.downloadUrl}`;
+
+window.open(`https://wa.me/4915112345678?text=${encodeURIComponent(msg)}`, "_blank");
+}
