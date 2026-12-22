@@ -1,38 +1,61 @@
-async function orderViaWhatsApp() {
-  const discord = document.getElementById("discord").value.trim();
-  const topText = document.getElementById("topText").value.trim().toUpperCase();
-  const bottomText = document.getElementById("bottomText").value.trim().toUpperCase();
-  const variant = selectedVariant; // "Standard" oder "GDV"
-  const baseColor = selectedBaseColor;
-  const borderColor = selectedBorderColor;
+<script>
+  const WHATSAPP_NUMBER = "4915781934550";
 
-  if (!discord) {
-    alert("Bitte gib zuerst deinen Discord-Namen ein!");
-    return;
+  async function orderViaWhatsApp() {
+    const status = document.getElementById("status");
+    const btn = document.getElementById("orderBtn");
+
+    const discord = document.getElementById("discord").value.trim();
+    const topText = document.getElementById("topText").value.trim().toUpperCase();
+    const bottomText = document.getElementById("bottomText").value.trim().toUpperCase();
+    const variant = document.getElementById("variant").value;
+    const baseColor = document.getElementById("baseColor").value.trim() || "Standard";
+    const borderColor = document.getElementById("borderColor").value.trim() || "Standard";
+
+    if (!discord) {
+      alert("Bitte gib zuerst deinen Discord-Namen ein!");
+      return;
+    }
+
+    if (!topText || !bottomText) {
+      alert("Bitte gib deine Zahlen und Buchstaben ein!");
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    if (status) status.textContent = "Erstelle 3D-Datei auf dem Server...";
+
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ discord, topText, bottomText, variant })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert("Fehler: " + (data.error || "Konnte Bestellung nicht absenden."));
+        if (status) status.textContent = "";
+        return;
+      }
+
+      const msg =
+        `Neue Kennzeichen-Bestellung (SegwayWorld)\n` +
+        `Discord: ${discord}\n` +
+        `Kennzeichen: ${topText} ${bottomText}\n` +
+        `Variante: ${variant}\n` +
+        `Farbe Unterteil: ${baseColor}\n` +
+        `Farbe Rand: ${borderColor}\n` +
+        `Fertige STL zum Drucken:\n${data.downloadUrl}`;
+
+      if (status) status.textContent = "Fertig – öffne WhatsApp...";
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    } catch (e) {
+      alert("Server nicht erreichbar. Prüfe den Render-Deploy.");
+      if (status) status.textContent = "";
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
-
-  // Server baut jetzt im Hintergrund die angepasste Original-STL
-  const res = await fetch("/api/generate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ discord, topText, bottomText, variant })
-  });
-  const data = await res.json();
-
-  if (!res.ok) {
-    alert("Fehler: " + (data.error || "Konnte Bestellung nicht absenden."));
-    return;
-  }
-
-  // WhatsApp-Nachricht an dich – inklusive fertigem STL-Download-Link
-  const msg =
-    `Neue Kennzeichen-Bestellung (SegwayWorld)\n` +
-    `Discord: ${discord}\n` +
-    `Kennzeichen: ${topText} ${bottomText}\n` +
-    `Variante: ${variant}\n` +
-    `Farbe Unterteil: ${baseColor}\n` +
-    `Farbe Rand: ${borderColor}\n` +
-    `Fertige STL zum Drucken:\n${data.downloadUrl}`;
-
-window.open(`https://wa.me/49 1578 1934550?text=${encodeURIComponent(msg)}`, "_blank");
-}
+</script>
