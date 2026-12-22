@@ -1,61 +1,218 @@
-<script>
-  const WHATSAPP_NUMBER = "4915781934550";
+<!-- index.html -->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>index.html – SegwayWorld Kennzeichen</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0f1115;
+      color: #f3f4f6;
+      margin: 0;
+      padding: 24px;
+    }
+    .box {
+      max-width: 500px;
+      margin: 0 auto;
+      background: #181b22;
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid #2a2f3a;
+    }
+    .file-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+      background: #10151d;
+      border: 1px solid #243042;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: 22px;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    input, select, button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid #333a48;
+      background: #0f1115;
+      color: #fff;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 18px;
+      background: #22c55e;
+      color: #08130c;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .preview {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #11141a;
+      border: 2px solid #e2e8f0;
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+    .preview-top {
+      font-size: 22px;
+    }
+    .preview-bottom {
+      font-size: 18px;
+      margin-top: 4px;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #94a3b8;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="file-header">index.html</div>
+    <h1>SegwayWorld Kennzeichen</h1>
 
-  async function orderViaWhatsApp() {
-    const status = document.getElementById("status");
-    const btn = document.getElementById("orderBtn");
+    <label for="discord">Discord-Name (Pflichtfeld)</label>
+    <input id="discord" type="text" placeholder="z. B. finn_tuning" required />
 
-    const discord = document.getElementById("discord").value.trim();
-    const topText = document.getElementById("topText").value.trim().toUpperCase();
-    const bottomText = document.getElementById("bottomText").value.trim().toUpperCase();
-    const variant = document.getElementById("variant").value;
-    const baseColor = document.getElementById("baseColor").value.trim() || "Standard";
-    const borderColor = document.getElementById("borderColor").value.trim() || "Standard";
+    <div class="row">
+      <div>
+        <label for="topText">Oben (Zahlen)</label>
+        <input id="topText" type="text" maxlength="6" placeholder="123" oninput="updatePreview()" />
+      </div>
+      <div>
+        <label for="bottomText">Unten (Buchstaben)</label>
+        <input id="bottomText" type="text" maxlength="6" placeholder="ABC" oninput="updatePreview()" />
+      </div>
+    </div>
 
-    if (!discord) {
-      alert("Bitte gib zuerst deinen Discord-Namen ein!");
-      return;
+    <label for="variant">Variante</label>
+    <select id="variant" onchange="updatePreview()">
+      <option value="Standard">Standard</option>
+      <option value="GDV">GDV</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label for="baseColor">Farbe Unterteil</label>
+        <input id="baseColor" type="text" value="Schwarz" oninput="updatePreview()" />
+      </div>
+      <div>
+        <label for="borderColor">Farbe Rand</label>
+        <input id="borderColor" type="text" value="Weiß" oninput="updatePreview()" />
+      </div>
+    </div>
+
+    <div class="preview" id="previewBox">
+      <div class="preview-top" id="previewTop">123</div>
+      <div class="preview-bottom" id="previewBottom">ABC</div>
+    </div>
+
+    <button id="orderBtn" type="button" onclick="orderViaWhatsApp()">Jetzt per WhatsApp bestellen</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "4915781934550";
+
+    function updatePreview() {
+      const topText = (document.getElementById("topText").value || "123").toUpperCase();
+      const bottomText = (document.getElementById("bottomText").value || "ABC").toUpperCase();
+      const borderColor = (document.getElementById("borderColor").value || "").toLowerCase();
+
+      document.getElementById("previewTop").textContent = topText;
+      document.getElementById("previewBottom").textContent = bottomText;
+
+      const previewBox = document.getElementById("previewBox");
+      if (borderColor.includes("rot")) previewBox.style.borderColor = "#ef4444";
+      else if (borderColor.includes("blau")) previewBox.style.borderColor = "#3b82f6";
+      else if (borderColor.includes("grün") || borderColor.includes("gruen")) previewBox.style.borderColor = "#22c55e";
+      else if (borderColor.includes("gelb")) previewBox.style.borderColor = "#eab308";
+      else if (borderColor.includes("schwarz")) previewBox.style.borderColor = "#0f172a";
+      else previewBox.style.borderColor = "#e2e8f0";
     }
 
-    if (!topText || !bottomText) {
-      alert("Bitte gib deine Zahlen und Buchstaben ein!");
-      return;
-    }
+    async function orderViaWhatsApp() {
+      const status = document.getElementById("status");
+      const btn = document.getElementById("orderBtn");
 
-    if (btn) btn.disabled = true;
-    if (status) status.textContent = "Erstelle 3D-Datei auf dem Server...";
+      const discord = document.getElementById("discord").value.trim();
+      const topText = document.getElementById("topText").value.trim().toUpperCase();
+      const bottomText = document.getElementById("bottomText").value.trim().toUpperCase();
+      const variant = document.getElementById("variant").value;
+      const baseColor = document.getElementById("baseColor").value.trim() || "Standard";
+      const borderColor = document.getElementById("borderColor").value.trim() || "Standard";
 
-    try {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ discord, topText, bottomText, variant })
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        alert("Fehler: " + (data.error || "Konnte Bestellung nicht absenden."));
-        if (status) status.textContent = "";
+      if (!discord) {
+        alert("Bitte gib zuerst deinen Discord-Namen ein!");
         return;
       }
 
-      const msg =
-        `Neue Kennzeichen-Bestellung (SegwayWorld)\n` +
-        `Discord: ${discord}\n` +
-        `Kennzeichen: ${topText} ${bottomText}\n` +
-        `Variante: ${variant}\n` +
-        `Farbe Unterteil: ${baseColor}\n` +
-        `Farbe Rand: ${borderColor}\n` +
-        `Fertige STL zum Drucken:\n${data.downloadUrl}`;
+      if (!topText || !bottomText) {
+        alert("Bitte gib deine Zahlen und Buchstaben ein!");
+        return;
+      }
 
-      if (status) status.textContent = "Fertig – öffne WhatsApp...";
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
-    } catch (e) {
-      alert("Server nicht erreichbar. Prüfe den Render-Deploy.");
-      if (status) status.textContent = "";
-    } finally {
-      if (btn) btn.disabled = false;
+      btn.disabled = true;
+      status.textContent = "Erstelle 3D-Datei auf dem Server...";
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ discord, topText, bottomText, variant })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert("Fehler: " + (data.error || "Konnte Bestellung nicht absenden."));
+          status.textContent = "";
+          return;
+        }
+
+        const msg =
+          `Neue Kennzeichen-Bestellung (SegwayWorld)\n` +
+          `Discord: ${discord}\n` +
+          `Kennzeichen: ${topText} ${bottomText}\n` +
+          `Variante: ${variant}\n` +
+          `Farbe Unterteil: ${baseColor}\n` +
+          `Farbe Rand: ${borderColor}\n` +
+          `Fertige STL zum Drucken:\n${data.downloadUrl}`;
+
+        status.textContent = "Fertig – öffne WhatsApp...";
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+      } catch (e) {
+        alert("Server nicht erreichbar. Prüfe den Render-Deploy.");
+        status.textContent = "";
+      } finally {
+        btn.disabled = false;
+      }
     }
-  }
-</script>
+  </script>
+</body>
+</html>
