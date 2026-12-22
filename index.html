@@ -6,89 +6,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>index.html – SegwayWorld Kennzeichen</title>
   <style>
-    body {
-      font-family: system-ui, sans-serif;
-      background: #0f1115;
-      color: #f3f4f6;
-      margin: 0;
-      padding: 24px;
-    }
-    .box {
-      max-width: 500px;
-      margin: 0 auto;
-      background: #181b22;
-      padding: 22px;
-      border-radius: 14px;
-      border: 1px solid #2a2f3a;
-    }
-    .file-header {
-      font-size: 13px;
-      font-weight: 700;
-      color: #38bdf8;
-      background: #10151d;
-      border: 1px solid #243042;
-      border-radius: 8px;
-      padding: 6px 10px;
-      margin-bottom: 14px;
-      display: inline-block;
-    }
-    h1 {
-      margin: 0 0 14px;
-      font-size: 22px;
-    }
-    label {
-      display: block;
-      margin-top: 12px;
-      font-size: 14px;
-      color: #cbd5e1;
-    }
-    input, select, button {
-      width: 100%;
-      margin-top: 6px;
-      padding: 11px;
-      border-radius: 10px;
-      border: 1px solid #333a48;
-      background: #0f1115;
-      color: #fff;
-      font-size: 15px;
-      box-sizing: border-box;
-    }
-    button {
-      margin-top: 18px;
-      background: #22c55e;
-      color: #08130c;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .preview {
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 12px;
-      background: #11141a;
-      border: 2px solid #e2e8f0;
-      text-align: center;
-      font-weight: 800;
-      letter-spacing: 2px;
-    }
-    .preview-top {
-      font-size: 22px;
-    }
-    .preview-bottom {
-      font-size: 18px;
-      margin-top: 4px;
-    }
-    .status {
-      margin-top: 12px;
-      font-size: 13px;
-      color: #94a3b8;
-      min-height: 18px;
-    }
+    body { font-family: system-ui, sans-serif; background: #0f1115; color: #f3f4f6; margin: 0; padding: 24px; }
+    .box { max-width: 500px; margin: 0 auto; background: #181b22; padding: 22px; border-radius: 14px; border: 1px solid #2a2f3a; }
+    .file-header { font-size: 13px; font-weight: 700; color: #38bdf8; background: #10151d; border: 1px solid #243042; border-radius: 8px; padding: 6px 10px; margin-bottom: 14px; display: inline-block; }
+    h1 { margin: 0 0 14px; font-size: 22px; }
+    label { display: block; margin-top: 12px; font-size: 14px; color: #cbd5e1; }
+    input, select, button { width: 100%; margin-top: 6px; padding: 11px; border-radius: 10px; border: 1px solid #333a48; background: #0f1115; color: #fff; font-size: 15px; box-sizing: border-box; }
+    .btn-download { margin-top: 18px; background: #38bdf8; color: #06131c; font-weight: 700; border: none; cursor: pointer; }
+    .btn-wa { margin-top: 10px; background: #22c55e; color: #08130c; font-weight: 700; border: none; cursor: pointer; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .preview { margin-top: 16px; padding: 14px; border-radius: 12px; background: #11141a; border: 2px solid #e2e8f0; text-align: center; font-weight: 800; letter-spacing: 2px; }
+    .preview-top { font-size: 22px; }
+    .preview-bottom { font-size: 18px; margin-top: 4px; }
+    .status { margin-top: 12px; font-size: 13px; color: #94a3b8; min-height: 18px; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -132,7 +62,12 @@
       <div class="preview-bottom" id="previewBottom">ABC</div>
     </div>
 
-    <button id="orderBtn" type="button" onclick="orderViaWhatsApp()">Jetzt per WhatsApp bestellen</button>
+    <button id="downloadBtn" class="btn-download" type="button" onclick="submitOrder(false)">
+      STL direkt herunterladen
+    </button>
+    <button id="orderBtn" class="btn-wa" type="button" onclick="submitOrder(true)">
+      Download + WhatsApp öffnen
+    </button>
     <div class="status" id="status"></div>
   </div>
 
@@ -156,9 +91,19 @@
       else previewBox.style.borderColor = "#e2e8f0";
     }
 
-    async function orderViaWhatsApp() {
+    function triggerDownload(url, filename) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename || "kennzeichen.stl";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    async function submitOrder(openWhatsApp) {
       const status = document.getElementById("status");
-      const btn = document.getElementById("orderBtn");
+      const dlBtn = document.getElementById("downloadBtn");
+      const waBtn = document.getElementById("orderBtn");
 
       const discord = document.getElementById("discord").value.trim();
       const topText = document.getElementById("topText").value.trim().toUpperCase();
@@ -171,14 +116,14 @@
         alert("Bitte gib zuerst deinen Discord-Namen ein!");
         return;
       }
-
       if (!topText || !bottomText) {
         alert("Bitte gib deine Zahlen und Buchstaben ein!");
         return;
       }
 
-      btn.disabled = true;
-      status.textContent = "Erstelle 3D-Datei auf dem Server...";
+      dlBtn.disabled = true;
+      waBtn.disabled = true;
+      status.textContent = "Erstelle STL-Datei auf dem Server...";
 
       try {
         const res = await fetch("/api/generate", {
@@ -188,29 +133,33 @@
         });
 
         const data = await res.json();
-
-        if (!res.ok) {
-          alert("Fehler: " + (data.error || "Konnte Bestellung nicht absenden."));
+        if (!res.ok || !data.downloadUrl) {
+          alert("Fehler: " + (data.error || "Konnte STL nicht erstellen."));
           status.textContent = "";
           return;
         }
 
-        const msg =
-          `Neue Kennzeichen-Bestellung (SegwayWorld)\n` +
-          `Discord: ${discord}\n` +
-          `Kennzeichen: ${topText} ${bottomText}\n` +
-          `Variante: ${variant}\n` +
-          `Farbe Unterteil: ${baseColor}\n` +
-          `Farbe Rand: ${borderColor}\n` +
-          `Fertige STL zum Drucken:\n${data.downloadUrl}`;
+        const fileName = data.fileName || `${discord}_${topText}_${bottomText}.stl`;
+        triggerDownload(data.downloadUrl, fileName);
+        status.textContent = `Download gestartet: ${fileName}`;
 
-        status.textContent = "Fertig – öffne WhatsApp...";
-        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
-      } catch (e) {
+        if (openWhatsApp) {
+          const msg =
+            `Neue Kennzeichen-Bestellung (SegwayWorld)\n` +
+            `Discord: ${discord}\n` +
+            `Kennzeichen: ${topText} ${bottomText}\n` +
+            `Variante: ${variant}\n` +
+            `Farbe Unterteil: ${baseColor}\n` +
+            `Farbe Rand: ${borderColor}\n` +
+            `STL-Link: ${data.downloadUrl}`;
+          window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+        }
+      } catch (err) {
         alert("Server nicht erreichbar. Prüfe den Render-Deploy.");
         status.textContent = "";
       } finally {
-        btn.disabled = false;
+        dlBtn.disabled = false;
+        waBtn.disabled = false;
       }
     }
   </script>
